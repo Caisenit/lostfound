@@ -55,6 +55,13 @@ switch ($method) {
         $stmt->execute([trim($input['item_name']), trim($input['description'] ?? ''), trim($input['location']), $input['status'], $id]);
         respond(200, findItem($pdo, $id));
 
+    case 'DELETE':
+        if (!$id) respond(400, ['errors' => ['Item id is required.']]);
+        $stmt = $pdo->prepare('DELETE FROM items WHERE id = ?');
+        $stmt->execute([$id]);
+        if ($stmt->rowCount() === 0) respond(404, ['errors' => ['Item not found.']]);
+        respond(200, ['message' => 'Item deleted.', 'id' => $id]);
+
     default:
         respond(405, ['errors' => ['Method not allowed.']]);
 }

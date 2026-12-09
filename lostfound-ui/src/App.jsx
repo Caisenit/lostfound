@@ -67,6 +67,20 @@ export default function App() {
     setForm(EMPTY);
   }
 
+    async function handleDelete(id) {
+    if (!window.confirm('Delete this item? This cannot be undone.')) return;
+    setError('');
+    try {
+      const res = await fetch(`${API}?id=${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.errors?.join(' ') || 'Delete failed.');
+      setItems(prev => prev.filter(i => !same(i.id, id)));
+      if (same(editingId, id)) cancelEdit();
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
   return (
     <main className="page">
       <header>
@@ -120,7 +134,7 @@ export default function App() {
                   <span className="muted">{item.location}{item.description ? `, ${item.description}` : ''}</span>
                 </div>
                 <div className="row-actions">
-                  <button onClick={() => startEdit(item)}>Edit</button>
+                  <button onClick={() => startEdit(item)}>Edit</button><button className="danger" onClick={() => handleDelete(item.id)}>Delete</button>
                 </div>
               </li>
             ))}
