@@ -122,7 +122,7 @@ export default function App() {
         <h2>Items ({items.length})</h2>
         {loading ? (
           <p className="muted">Loading items…</p>
-        ) : items.length === 0 ? (
+        ) : error && items.length === 0 ? null : items.length === 0 ? (
           <p className="muted">No items yet. Report one above.</p>
         ) : (
           <ul className="list">
